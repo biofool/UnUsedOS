@@ -50,7 +50,7 @@ module "vm" {
   boot_disk_size_gb     = var.boot_disk_size_gb
   startup_script = join("\n\n", [
     file("${local.dev_terraform}/scripts/install-gcloud-cli.sh"),
-    templatefile("${path.module}/startup-unusedos.sh.tpl", {
+    templatefile("${path.module}/../terraform-shared/startup-unusedos.sh.tpl", {
       bucket_name            = var.bucket_name
       gcs_deployments_prefix = var.gcs_deployments_prefix
       collect_paths          = var.collect_paths
