@@ -442,8 +442,10 @@ track "$files_info_tmp" "$files_packages_tmp" "$all_pkg_tmp"
 } > "$files_info_tmp"
 
 {
-    echo "path,package"
-    awk -F '\t' '{ print $1 "," $2 }' "$pairs_tmp"
+    # pipe-delimited to match the analyzer contract (unusedos/analyze.py);
+    # comma-era exports are converted by unusedos/import_tools.py
+    echo "path|package"
+    awk -F '\t' '{ print $1 "|" $2 }' "$pairs_tmp"
 } > "$files_packages_tmp"
 
 {

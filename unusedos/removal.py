@@ -170,11 +170,11 @@ def load_unused_packages(input_dir: Path, cutoff: int) -> UnusedPackages:
 
     max_atime: dict[str, int] = {}
     for line_no, line in enumerate(packages_path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
-        if "," not in line:
+        if "|" not in line:
             skipped += 1
             logger.warning("Skipping files_packages row %s with no package column", line_no)
             continue
-        path, package = line.rsplit(",", 1)
+        path, package = line.rsplit("|", 1)
         atime = atime_by_path.get(path)
         if atime is None:
             continue

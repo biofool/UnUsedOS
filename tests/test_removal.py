@@ -83,7 +83,7 @@ def test_load_unused_packages_uses_newest_access(tmp_path: Path):
         encoding="utf-8",
     )
     (tmp_path / "files_packages.csv").write_text(
-        "/bin/old,demo:amd64\n/bin/new,demo:amd64\n/bin/other,kept\n",
+        "/bin/old|demo:amd64\n/bin/new|demo:amd64\n/bin/other|kept\n",
         encoding="utf-8",
     )
     observed = load_unused_packages(tmp_path, cutoff=200)
@@ -108,7 +108,7 @@ def test_cli_safe_remove_writes_list_after_dry_run(tmp_path: Path, monkeypatch):
     cache = tmp_path / "cache"
     cache.mkdir()
     (cache / "filesystem_files.tsv").write_text("/bin/alone\t1\t100\n", encoding="utf-8")
-    (tmp_path / "files_packages.csv").write_text("/bin/alone,alone\n", encoding="utf-8")
+    (tmp_path / "files_packages.csv").write_text("/bin/alone|alone\n", encoding="utf-8")
     monkeypatch.setattr("unusedos.cli.load_apt_graph", lambda: graph_from_groups({"alone": []}))
     monkeypatch.setattr(
         "unusedos.cli.simulate_apt_remove",
@@ -134,7 +134,7 @@ def test_cli_safe_remove_refuses_a_plan_that_removes_a_used_package(tmp_path: Pa
     cache = tmp_path / "cache"
     cache.mkdir()
     (cache / "filesystem_files.tsv").write_text("/bin/alone\t1\t100\n", encoding="utf-8")
-    (tmp_path / "files_packages.csv").write_text("/bin/alone,alone\n", encoding="utf-8")
+    (tmp_path / "files_packages.csv").write_text("/bin/alone|alone\n", encoding="utf-8")
     monkeypatch.setattr("unusedos.cli.load_apt_graph", lambda: graph_from_groups({"alone": []}))
     monkeypatch.setattr(
         "unusedos.cli.simulate_apt_remove",

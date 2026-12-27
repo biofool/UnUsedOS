@@ -61,9 +61,11 @@ if gcloud compute images describe "$IMAGE_NAME" --project="$PROJECT" >/dev/null 
   echo "Kicksecure image $IMAGE_NAME already exists; skipping wait"
 else
   echo "==> Waiting for packer-runner (up to 45 minutes)"
+  SSH_ERR_LOG="$(mktemp)"
   for i in $(seq 1 270); do
-    if gcloud compute ssh "$VM_NAME" --zone="$ZONE" --project="$PROJECT" --user="$SSH_USER" \
-      --tunnel-through-iap --command "test -f /var/log/packer-kicksecure-complete" 2>/dev/null; then
+    # stderr goes to a log so real errors (bad flags, auth) surface on failure instead of being swallowed
+    if gcloud compute ssh "$SSH_USER@$VM_NAME" --zone="$ZONE" --project="$PROJECT" \
+      --tunnel-through-iap --command "test -f /var/log/packer-kicksecure-complete" 2>>"$SSH_ERR_LOG"; then
       echo "Packer complete after $((i * 10))s"
       break
     fi
@@ -74,7 +76,9 @@ else
     sleep 10
     if [ "$i" -eq 270 ]; then
       echo "Timed out waiting for packer-runner"
-      gcloud compute ssh "$VM_NAME" --zone="$ZONE" --project="$PROJECT" --user="$SSH_USER" \
+      echo "Last ssh errors:" >&2
+      tail -20 "$SSH_ERR_LOG" >&2
+      gcloud compute ssh "$SSH_USER@$VM_NAME" --zone="$ZONE" --project="$PROJECT" \
         --tunnel-through-iap --command "tail -60 /var/log/packer-runner.log" || true
       exit 1
     fi

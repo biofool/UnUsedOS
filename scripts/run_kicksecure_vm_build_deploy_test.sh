@@ -75,16 +75,20 @@ SSH_USER="$(terraform output -raw ssh_user 2>/dev/null || echo user)"
 export SSH_USER
 
 echo "==> Waiting for startup (up to 20 minutes)"
+SSH_ERR_LOG="$(mktemp)"
 for i in $(seq 1 120); do
-  if gcloud compute ssh "$VM_NAME" --zone="$ZONE" --project="$PROJECT" --user="$SSH_USER" \
-    --tunnel-through-iap --command "test -f /var/log/unusedos-test-complete" 2>/dev/null; then
+  # stderr goes to a log so real errors (bad flags, auth) surface on failure instead of being swallowed
+  if gcloud compute ssh "$SSH_USER@$VM_NAME" --zone="$ZONE" --project="$PROJECT" \
+    --tunnel-through-iap --command "test -f /var/log/unusedos-test-complete" 2>>"$SSH_ERR_LOG"; then
     echo "Startup complete after $((i * 10))s"
     break
   fi
   sleep 10
   if [ "$i" -eq 120 ]; then
     echo "Timed out waiting for startup marker"
-    gcloud compute ssh "$VM_NAME" --zone="$ZONE" --project="$PROJECT" --user="$SSH_USER" \
+    echo "Last ssh errors:" >&2
+    tail -20 "$SSH_ERR_LOG" >&2
+    gcloud compute ssh "$SSH_USER@$VM_NAME" --zone="$ZONE" --project="$PROJECT" \
       --tunnel-through-iap --command "tail -50 /var/log/unusedos-startup.log" || true
     exit 1
   fi

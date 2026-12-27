@@ -150,7 +150,7 @@ def test_attributes_shipped_and_created_files(tmp_path: Path):
     assert result.returncode == 0, result.stderr
 
     info = _info_paths(out / "files_info.csv")
-    packages = _rows(out / "files_packages.csv", ",")
+    packages = _rows(out / "files_packages.csv", "|")
     shipped = _rows(out / "all_package_files.csv", "|")
 
     widget_bin = f"{root}/opt/widget/bin/widget"
@@ -219,4 +219,4 @@ def test_reuses_caches_until_refresh(tmp_path: Path):
     refreshed = _collect(root, out, meta, "--refresh")
     assert refreshed.returncode == 0, refreshed.stderr
     assert str(created) in _info_paths(out / "files_info.csv")
-    assert (str(created), "widget") in _rows(out / "files_packages.csv", ",")
+    assert (str(created), "widget") in _rows(out / "files_packages.csv", "|")
