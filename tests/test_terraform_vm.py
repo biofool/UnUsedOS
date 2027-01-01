@@ -12,11 +12,11 @@ def test_terraform_core_files_exist() -> None:
     for name in (
         "main.tf",
         "variables.tf",
-        "startup-unusedos.sh.tpl",
         "verify.sh",
         "terraform.tfvars.example",
     ):
         assert (TF_ROOT / name).is_file(), f"missing {name}"
+    assert (REPO_ROOT / "terraform-shared" / "startup-unusedos.sh.tpl").is_file()
 
 
 def test_main_tf_uses_shared_dev_terraform_module() -> None:
@@ -28,7 +28,7 @@ def test_main_tf_uses_shared_dev_terraform_module() -> None:
 
 
 def test_startup_runs_tests_harness_collect_and_analyze() -> None:
-    text = (TF_ROOT / "startup-unusedos.sh.tpl").read_text()
+    text = (REPO_ROOT / "terraform-shared" / "startup-unusedos.sh.tpl").read_text()
     assert "requirements-dev.txt" in text
     assert "python -m pytest" in text
     assert "python -m unusedos.harness" in text

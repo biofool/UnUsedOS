@@ -16,10 +16,9 @@ UnusedOS merges file access data with package inventories to rank packages by ho
 | Host collection | `scripts/collect-on-host.sh`, `packages_exploder.sh`, container fleet suite |
 | Fleet reporting | `python -m unusedos summarize --archive-root <logs>` |
 | Runbooks | `docs/runbooks/` |
-| Architecture notes | `docs/ATIME-RELIABILITY.md`, `docs/VEMSStatsCollector-INTEGRATION.md` |
 | Terraform VM test | `terraform-test/` (shared modules in `~/projects/dev-terraform`) |
 
-Copy `.env.example` to `.env` to configure anonymization and paths. See `docs/runbooks/single-server-analysis.md` for the end-to-end workflow.
+Copy `.env.example` to `.env` to configure anonymization and paths. See `docs/runbooks/host-collection.md` for the end-to-end workflow.
 
 ## Quick start
 
@@ -193,7 +192,7 @@ Outputs:
 
 ## Timestamp management in ext4
 
-See `docs/ATIME-RELIABILITY.md` for operational guidance. Kernel mount options that affect atime behavior include `relatime`, `norelatime`, `strictatime`, `nostrictatime`, `lazytime`, and `nolazytime`.
+Kernel mount options that affect atime behavior include `relatime`, `norelatime`, `strictatime`, `nostrictatime`, `lazytime`, and `nolazytime`.
 
 ## Core objective (original project notes)
 

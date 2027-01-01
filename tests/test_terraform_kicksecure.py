@@ -13,11 +13,11 @@ def test_kicksecure_terraform_files_exist() -> None:
     for name in (
         "main.tf",
         "variables.tf",
-        "startup-unusedos.sh.tpl",
         "verify.sh",
         "terraform.tfvars.example",
     ):
         assert (TF_ROOT / name).is_file(), f"missing {name}"
+    assert (REPO_ROOT / "terraform-shared" / "startup-unusedos.sh.tpl").is_file()
 
 
 def test_main_tf_uses_custom_kicksecure_image() -> None:
